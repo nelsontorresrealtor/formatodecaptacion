@@ -197,9 +197,8 @@
       <div class="check-item"><input type="checkbox" id="tipo_apartamento" value="Apartamento"><label for="tipo_apartamento">Apartamento</label></div>
       <div class="check-item"><input type="checkbox" id="tipo_casa" value="Casa"><label for="tipo_casa">Casa</label></div>
       <div class="check-item"><input type="checkbox" id="tipo_apartaestudio" value="Apartaestudio"><label for="tipo_apartaestudio">Apartaestudio</label></div>
-      <div class="check-item"><input type="checkbox" id="tipo_bodega" value="Bodega"><label for="tipo_bodega">Bodega</label></div>
-      <div class="check-item"><input type="checkbox" id="tipo_local" value="Local"><label for="tipo_local">Local</label></div>
-      <div class="check-item"><input type="checkbox" id="tipo_oficina" value="Oficina"><label for="tipo_oficina">Oficina</label></div>
+      <div class="check-item"><input type="checkbox" id="tipo_lote_campestre" value="Lote campestre"><label for="tipo_lote_campestre">Lote campestre</label></div>
+      <div class="check-item"><input type="checkbox" id="tipo_casa_finca" value="Casa finca"><label for="tipo_casa_finca">Casa finca</label></div>
     </div>
     <div class="field" style="margin-top:10px;"><label>Otro (especifique)</label><input type="text" id="tipo_otro"></div>
 
@@ -219,8 +218,11 @@
   <!-- 2. ESPECIFICACIONES DEL INMUEBLE -->
   <section class="card">
     <h2><span class="num">2</span>Especificaciones del inmueble</h2>
-    <div class="grid c4">
-      <div class="field"><label>Área (m²)</label><input type="text" id="area"></div>
+    <div class="grid c2">
+      <div class="field"><label>Área del terreno (m²)</label><input type="text" id="area"></div>
+      <div class="field"><label>Área construida (m²)</label><input type="text" id="area_construida"></div>
+    </div>
+    <div class="grid c3" style="margin-top:14px;">
       <div class="field"><label>Antigüedad</label><input type="text" id="antiguedad"></div>
       <div class="field"><label>Habitaciones</label><input type="number" id="habitaciones" min="0"></div>
       <div class="field"><label>Baños</label><input type="number" id="banos" min="0"></div>
@@ -465,8 +467,8 @@ function formatCOP(digits){
     input.value = text.replace(/\D/g,'');
   });
 });
-(() => {
-  const input = document.getElementById('area');
+['area','area_construida'].forEach(id => {
+  const input = document.getElementById(id);
   if(!input) return;
   input.setAttribute('inputmode','decimal');
   const sanitizeDecimal = (str) => {
@@ -483,7 +485,7 @@ function formatCOP(digits){
     const text = (e.clipboardData || window.clipboardData).getData('text');
     input.value = sanitizeDecimal(text);
   });
-})();
+});
 
 // ---------- Helpers ----------
 function val(id){ return (document.getElementById(id).value || '').trim(); }
@@ -505,8 +507,8 @@ function checkedList(ids){
 function buildPdfHtml(){
   const tipos = [
     {id:'tipo_apartamento', label:'Apartamento'},{id:'tipo_casa', label:'Casa'},
-    {id:'tipo_apartaestudio', label:'Apartaestudio'},{id:'tipo_bodega', label:'Bodega'},
-    {id:'tipo_local', label:'Local'},{id:'tipo_oficina', label:'Oficina'}
+    {id:'tipo_apartaestudio', label:'Apartaestudio'},
+    {id:'tipo_lote_campestre', label:'Lote campestre'},{id:'tipo_casa_finca', label:'Casa finca'}
   ];
   const tipoInmueble = checkedList(tipos).join(', ') || (val('tipo_otro') ? '' : '—');
   const tipoOtro = val('tipo_otro');
@@ -575,8 +577,8 @@ function buildPdfHtml(){
     <div class="pdf-row"><b>Matrícula inmobiliaria:</b> ${esc(val('matricula')) || '—'}</div>
 
     <div class="pdf-section-title">2. Especificaciones del inmueble</div>
+    <div class="pdf-row"><b>Área del terreno:</b> ${esc(val('area')) ? esc(val('area')) + ' m²' : '—'} &nbsp;&nbsp; <b>Área construida:</b> ${esc(val('area_construida')) ? esc(val('area_construida')) + ' m²' : '—'}</div>
     <div class="pdf-grid4">
-      <div><b>Área:</b> ${esc(val('area')) || '—'}</div>
       <div><b>Antigüedad:</b> ${esc(val('antiguedad')) || '—'}</div>
       <div><b>Habitaciones:</b> ${esc(val('habitaciones')) || '—'}</div>
       <div><b>Baños:</b> ${esc(val('banos')) || '—'}</div>
